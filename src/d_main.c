@@ -59,6 +59,7 @@
 
 #include "d_main.h"
 
+/*
 #if (EXE_VERSION >= EXE_VERSION_ULTIMATE)
 #define	BGCOLOR		7
 #define	FGCOLOR		8
@@ -66,7 +67,10 @@
 #define	BGCOLOR		7
 #define	FGCOLOR		4
 #endif
+*/
 
+#define	BGCOLOR		1
+#define	FGCOLOR		15
 //
 // D-DoomLoop()
 // Not a globally visible function,
