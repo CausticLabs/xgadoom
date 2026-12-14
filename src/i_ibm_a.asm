@@ -35,7 +35,8 @@ ENDIF
 ; I_DivException
 ;
 
-PROC  	I_DivException_
+;PROC  	I_DivException_	;Modified syntax for WASM - CL
+I_DivException_	PROC  	
 PUBLIC 	I_DivException_
 	mov	edx,03c9h
 	mov	al,63
@@ -50,7 +51,8 @@ ENDP
 ; I_SetDivException
 ;
 
-PROC  	I_SetDivException_
+;PROC  	I_SetDivException_
+I_SetDivException_	PROC
 PUBLIC 	I_SetDivException_
 	pusha
 
@@ -88,7 +90,8 @@ PUBLIC	_joystickx, _joysticky
 
 .code
 
-PROC  	I_ReadJoystick_
+;PROC  	I_ReadJoystick_
+I_ReadJoystick_	PROC
 PUBLIC 	I_ReadJoystick_
 	pusha
 	pushf					; state of interrupt flag

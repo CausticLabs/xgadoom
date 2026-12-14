@@ -36,7 +36,8 @@ loopcount dd 0
 ;
 ; R_DrawColumn
 ;
-PROC  R_DrawColumnLow_
+;PROC  R_DrawColumnLow_
+R_DrawColumnLow_	PROC
 PUBLIC  R_DrawColumnLow_
 	PUSHR
 	mov		ebp,[_dc_yl]
@@ -59,7 +60,8 @@ PUBLIC  R_DrawColumnLow_
 	jmp		cdraw
 ENDP
 	
-PROC  R_DrawColumn_
+;PROC  R_DrawColumn_
+R_DrawColumn_	PROC
 PUBLIC  R_DrawColumn_
 	PUSHR
 	mov		ebp,[_dc_yl]
@@ -176,7 +178,8 @@ endpx dd 0
 ;
 
 
-PROC   R_DrawSpan_
+;PROC   R_DrawSpan_
+R_DrawSpan_	PROC
 PUBLIC	R_DrawSpan_
 	PUSHR
 	mov		eax,[_ds_x1]
@@ -333,7 +336,8 @@ hdone:
 	ret
 ENDP
 	
-PROC   R_DrawSpanLow_
+;PROC   R_DrawSpanLow_
+R_DrawSpanLow_	PROC
 PUBLIC	R_DrawSpanLow_
 	PUSHR
 	mov		eax,[_ds_x1]
