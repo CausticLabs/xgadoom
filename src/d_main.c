@@ -852,6 +852,8 @@ void D_DoomMain (void)
     int             p;
     char                    file[256];
     union REGS regs;
+    char temp[128];
+    int i, len;
 
     FindResponseFile ();
 	
@@ -873,15 +875,15 @@ void D_DoomMain (void)
     {
 #if (EXE_VERSION >= EXE_VERSION_ULTIMATE)
         sprintf(title,
-                "                         "
+                /*"                         "*/
                 "The Ultimate DOOM Startup v%i.%i"
-                "                        ",
+                /*"                        "*/,
                 VERSION/100,VERSION%100);
 #else
         sprintf(title,
-                "                          "
+                /*"                          "*/
                 "DOOM System Startup v%i.%i"
-                "                          ",
+                /*"                          "*/,
                 VERSION/100,VERSION%100);
 #endif
     }
@@ -891,40 +893,51 @@ void D_DoomMain (void)
         if (plutonia)
         {
             sprintf(title,
-                    "                   "
+                    /*"                   "*/
                     "DOOM 2: Plutonia Experiment v%i.%i"
-                    "                           ",
+                    /*"                           "*/,
                     VERSION/100,VERSION%100);
         }
         else if(tnt)
         {
             sprintf(title,
-                    "                     "
+                    /*"                     "*/
                     "DOOM 2: TNT - Evilution v%i.%i"
-                    "                           ",
+                    /*"                           "*/,
                     VERSION/100,VERSION%100);
         }
         else
         {
             sprintf(title,
-                    "                         "
+                    /*"                         "*/
                     "DOOM 2: Hell on Earth v%i.%i"
-                    "                           ",
+                    /*"                           "*/,
                     VERSION/100,VERSION%100);
         }
 #else
         sprintf(title,
-                "                         "
+                /*"                         "*/
                 "DOOM 2: Hell on Earth v%i.%i"
-                "                           ",
+                /*"                           "*/,
                 VERSION/100,VERSION%100);
 #endif
     }
     
+    sprintf(temp, "XGADOOM (%s)", title);
+    memset(title, '\0', 128);
+    len = (80 - strlen(temp)) / 2;
+
+    for(i = 0; i < len; i++)
+        title[i] = ' ';
+
+    strcat(title, temp);
+
+    for(i = 0; i < len; i++)
+        strcat(title, " ");
+
     regs.w.ax = 3;
     int386(0x10, &regs, &regs);
     D_DrawTitle(title, FGCOLOR, BGCOLOR);
-
     printf("\nP_Init: Checking cmd-line parameters...\n");
 
     if (devparm)
