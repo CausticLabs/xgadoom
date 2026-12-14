@@ -72,6 +72,7 @@ OBJS := \
  usrhooks.obj \
  mus2mid.obj
 
+#Link the object, library files
 $(TARGET): $(ASMSRC) $(CSRC)
 	wlink $(WLINKFLAGS) $(patsubst %,FILE obj/%,$(OBJS)) $(patsubst %,LIBRARY %,$(LIBS)) NAME $(TARGET)
 	rm -f ./*.err
@@ -89,6 +90,7 @@ clean:
 	rm bin/*.exe
 	rm obj/*.obj 
 
+#Run in an emulator
 run:
 	cp $(TARGET) ./doom/
 	$(86BOX) -N --vmpath "emu/vm/IBM PS_2 Model 70 486 (Clone)"
