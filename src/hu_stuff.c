@@ -50,7 +50,8 @@
 #define HU_INPUTWIDTH	64
 #define HU_INPUTHEIGHT	1
 
-
+#define HU_FPSX (320 - 32)
+#define HU_FPSY 8
 
 char*	chat_macros[] =
 {
@@ -96,6 +97,10 @@ extern int		showMessages;
 extern boolean		automapactive;
 
 static boolean		headsupactive = false;
+
+extern fixed_t fps;
+extern boolean showfps;
+static hu_textline_t fpstext = {0};
 
 //
 // Builtin map names.
@@ -472,7 +477,7 @@ void HU_Start(void)
 	HUlib_initIText(&w_inputbuffer[i], 0, 0, 0, 0, &always_off);
 
     headsupactive = true;
-
+    HUlib_initTextLine(&fpstext, HU_FPSX, HU_FPSY, hu_font, HU_FONTSTART);
 }
 
 void HU_Drawer(void)
@@ -480,9 +485,12 @@ void HU_Drawer(void)
 
     HUlib_drawSText(&w_message);
     HUlib_drawIText(&w_chat);
+   
     if (automapactive)
-	HUlib_drawTextLine(&w_title, false);
+	    HUlib_drawTextLine(&w_title, false);
 
+    if(showfps)
+        HUlib_drawTextLine(&fpstext, false);
 }
 
 void HU_Erase(void)
@@ -491,7 +499,7 @@ void HU_Erase(void)
     HUlib_eraseSText(&w_message);
     HUlib_eraseIText(&w_chat);
     HUlib_eraseTextLine(&w_title);
-
+    HUlib_eraseTextLine(&fpstext);
 }
 
 void HU_Ticker(void)
@@ -565,6 +573,13 @@ void HU_Ticker(void)
 		players[i].cmd.chatchar = 0;
 	    }
 	}
+    }
+
+    if(showfps)
+    {
+        sprintf(fpstext.l, "%2d", fps);
+        fpstext.len = strlen(fpstext.l);
+        fpstext.needsupdate = true;
     }
 
 }

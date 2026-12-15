@@ -123,6 +123,8 @@ boolean         tnt;
 #endif
 boolean         french;
 
+fixed_t fps = 0;
+boolean showfps = true;
 
 char		wadfile[1024];		// primary wad file
 char		mapdir[1024];           // directory of development maps
@@ -366,6 +368,8 @@ extern  boolean         demorecording;
 
 void D_DoomLoop (void)
 {
+    unsigned int start, frametime;
+
     if (demorecording)
 	G_BeginRecording ();
 		
@@ -381,32 +385,41 @@ void D_DoomLoop (void)
 
     while (1)
     {
-	// frame syncronous IO operations
-	I_StartFrame ();                
-	
-	// process one or more tics
-	if (singletics)
-	{
-	    I_StartTic ();
-	    D_ProcessEvents ();
-	    G_BuildTiccmd (&netcmds[consoleplayer][maketic%BACKUPTICS]);
-	    if (advancedemo)
-		D_DoAdvanceDemo ();
-	    M_Ticker ();
-	    G_Ticker ();
-	    gametic++;
-	    maketic++;
-	}
-	else
-	{
-	    TryRunTics (); // will run at least one tic
-	}
-		
-	S_UpdateSounds (players[consoleplayer].mo);// move positional sounds
+        // frame syncronous IO operations
+        start = I_GetTime();
+        I_StartFrame ();                
+        
+        // process one or more tics
+        if (singletics)
+        {
+            I_StartTic ();
+            D_ProcessEvents ();
+            G_BuildTiccmd (&netcmds[consoleplayer][maketic%BACKUPTICS]);
+            if (advancedemo)
+            D_DoAdvanceDemo ();
+            M_Ticker ();
+            G_Ticker ();
+            gametic++;
+            maketic++;
+        }
+        else
+        {
+            TryRunTics (); // will run at least one tic
+        }
+            
+        S_UpdateSounds (players[consoleplayer].mo);// move positional sounds
 
-	// Update display, next frame, with current state.
-	D_Display ();
+        // Update display, next frame, with current state.
+        D_Display ();
+        frametime = I_GetTime() - start;
+
+        if(frametime == 0)
+            frametime = 1;
+
+        fps = FixedDiv(TICRATE, frametime) >> FRACBITS;
     }
+
+
 }
 
 
