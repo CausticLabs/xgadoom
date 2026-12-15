@@ -124,7 +124,7 @@ boolean         tnt;
 boolean         french;
 
 fixed_t fps = 0;
-boolean showfps = true;
+boolean showfps = false;
 
 char		wadfile[1024];		// primary wad file
 char		mapdir[1024];           // directory of development maps
@@ -416,7 +416,7 @@ void D_DoomLoop (void)
         if(frametime == 0)
             frametime = 1;
 
-        fps = FixedDiv(TICRATE, frametime) >> FRACBITS;
+        fps = FixedDiv(TICRATE << FRACBITS, frametime << FRACBITS);// >> FRACBITS;
     }
 
 
@@ -1015,6 +1015,8 @@ void D_DoomMain (void)
         }
 	D_AddFile (file);
     }
+
+    showfps = M_CheckParm("-showfps");
 	
     p = M_CheckParm ("-file");
     if (p)

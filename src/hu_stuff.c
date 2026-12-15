@@ -51,7 +51,7 @@
 #define HU_INPUTHEIGHT	1
 
 #define HU_FPSX (320 - 32)
-#define HU_FPSY 8
+#define HU_FPSY 0
 
 char*	chat_macros[] =
 {
@@ -577,7 +577,7 @@ void HU_Ticker(void)
 
     if(showfps)
     {
-        sprintf(fpstext.l, "%2d", fps);
+        sprintf(fpstext.l, "%d.%2d", fps >> FRACBITS, fps & 0xFFFF);
         fpstext.len = strlen(fpstext.l);
         fpstext.needsupdate = true;
     }
