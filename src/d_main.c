@@ -59,6 +59,7 @@
 
 #include "d_main.h"
 
+/*
 #if (EXE_VERSION >= EXE_VERSION_ULTIMATE)
 #define	BGCOLOR		7
 #define	FGCOLOR		8
@@ -66,7 +67,10 @@
 #define	BGCOLOR		7
 #define	FGCOLOR		4
 #endif
+*/
 
+#define	BGCOLOR		1
+#define	FGCOLOR		15
 //
 // D-DoomLoop()
 // Not a globally visible function,
@@ -119,6 +123,8 @@ boolean         tnt;
 #endif
 boolean         french;
 
+fixed_t fps = 0;
+boolean showfps = false;
 
 char		wadfile[1024];		// primary wad file
 char		mapdir[1024];           // directory of development maps
@@ -362,6 +368,8 @@ extern  boolean         demorecording;
 
 void D_DoomLoop (void)
 {
+    unsigned int start, frametime;
+
     if (demorecording)
 	G_BeginRecording ();
 		
@@ -377,32 +385,41 @@ void D_DoomLoop (void)
 
     while (1)
     {
-	// frame syncronous IO operations
-	I_StartFrame ();                
-	
-	// process one or more tics
-	if (singletics)
-	{
-	    I_StartTic ();
-	    D_ProcessEvents ();
-	    G_BuildTiccmd (&netcmds[consoleplayer][maketic%BACKUPTICS]);
-	    if (advancedemo)
-		D_DoAdvanceDemo ();
-	    M_Ticker ();
-	    G_Ticker ();
-	    gametic++;
-	    maketic++;
-	}
-	else
-	{
-	    TryRunTics (); // will run at least one tic
-	}
-		
-	S_UpdateSounds (players[consoleplayer].mo);// move positional sounds
+        // frame syncronous IO operations
+        start = I_GetTime();
+        I_StartFrame ();                
+        
+        // process one or more tics
+        if (singletics)
+        {
+            I_StartTic ();
+            D_ProcessEvents ();
+            G_BuildTiccmd (&netcmds[consoleplayer][maketic%BACKUPTICS]);
+            if (advancedemo)
+            D_DoAdvanceDemo ();
+            M_Ticker ();
+            G_Ticker ();
+            gametic++;
+            maketic++;
+        }
+        else
+        {
+            TryRunTics (); // will run at least one tic
+        }
+            
+        S_UpdateSounds (players[consoleplayer].mo);// move positional sounds
 
-	// Update display, next frame, with current state.
-	D_Display ();
+        // Update display, next frame, with current state.
+        D_Display ();
+        frametime = I_GetTime() - start;
+
+        if(frametime == 0)
+            frametime = 1;
+
+        fps = FixedDiv(TICRATE << FRACBITS, frametime << FRACBITS);// >> FRACBITS;
     }
+
+
 }
 
 
@@ -848,6 +865,8 @@ void D_DoomMain (void)
     int             p;
     char                    file[256];
     union REGS regs;
+    char temp[128];
+    int i, len;
 
     FindResponseFile ();
 	
@@ -869,15 +888,15 @@ void D_DoomMain (void)
     {
 #if (EXE_VERSION >= EXE_VERSION_ULTIMATE)
         sprintf(title,
-                "                         "
+                /*"                         "*/
                 "The Ultimate DOOM Startup v%i.%i"
-                "                        ",
+                /*"                        "*/,
                 VERSION/100,VERSION%100);
 #else
         sprintf(title,
-                "                          "
+                /*"                          "*/
                 "DOOM System Startup v%i.%i"
-                "                          ",
+                /*"                          "*/,
                 VERSION/100,VERSION%100);
 #endif
     }
@@ -887,40 +906,51 @@ void D_DoomMain (void)
         if (plutonia)
         {
             sprintf(title,
-                    "                   "
+                    /*"                   "*/
                     "DOOM 2: Plutonia Experiment v%i.%i"
-                    "                           ",
+                    /*"                           "*/,
                     VERSION/100,VERSION%100);
         }
         else if(tnt)
         {
             sprintf(title,
-                    "                     "
+                    /*"                     "*/
                     "DOOM 2: TNT - Evilution v%i.%i"
-                    "                           ",
+                    /*"                           "*/,
                     VERSION/100,VERSION%100);
         }
         else
         {
             sprintf(title,
-                    "                         "
+                    /*"                         "*/
                     "DOOM 2: Hell on Earth v%i.%i"
-                    "                           ",
+                    /*"                           "*/,
                     VERSION/100,VERSION%100);
         }
 #else
         sprintf(title,
-                "                         "
+                /*"                         "*/
                 "DOOM 2: Hell on Earth v%i.%i"
-                "                           ",
+                /*"                           "*/,
                 VERSION/100,VERSION%100);
 #endif
     }
     
+    sprintf(temp, "XGADOOM (%s)", title);
+    memset(title, '\0', 128);
+    len = (80 - strlen(temp)) / 2;
+
+    for(i = 0; i < len; i++)
+        title[i] = ' ';
+
+    strcat(title, temp);
+
+    for(i = 0; i < len; i++)
+        strcat(title, " ");
+
     regs.w.ax = 3;
     int386(0x10, &regs, &regs);
     D_DrawTitle(title, FGCOLOR, BGCOLOR);
-
     printf("\nP_Init: Checking cmd-line parameters...\n");
 
     if (devparm)
@@ -985,6 +1015,8 @@ void D_DoomMain (void)
         }
 	D_AddFile (file);
     }
+
+    showfps = M_CheckParm("-showfps");
 	
     p = M_CheckParm ("-file");
     if (p)

@@ -6,6 +6,7 @@ WASMFLAGS := -d3 -bt=dos -zcm=tasm
 WLINKFLAGS := debug all SYSTEM dos4g option stack=65536 option map
 
 86BOX := emu/86Box-Linux-x86_64-b6000.AppImage
+TESTDIR := /mnt/dos #doom/
 
 ASMSRC := $(shell find ./src/ -name '*.asm')
 CSRC := $(shell find ./src/ -name '*.c')
@@ -92,5 +93,5 @@ clean:
 
 #Run in an emulator
 run:
-	cp $(TARGET) ./doom/
+	cp $(TARGET) $(TESTDIR)
 	$(86BOX) -N --vmpath "emu/vm/IBM PS_2 Model 70 486 (Clone)"

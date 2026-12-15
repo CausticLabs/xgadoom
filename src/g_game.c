@@ -1629,12 +1629,15 @@ void G_TimeDemo (char* name)
 boolean G_CheckDemoStatus (void) 
 { 
     int             endtime; 
+    fixed_t avgfps = 0;
 	 
     if (timingdemo) 
     { 
-	endtime = I_GetTime (); 
-	I_Error ("timed %i gametics in %i realtics",gametic 
-		 , endtime-starttime); 
+        endtime = I_GetTime (); 
+        avgfps = FixedDiv(gametic << FRACBITS, (endtime - starttime) << FRACBITS);    //Trusting endtime - starttime should never be 0...
+        avgfps = FixedMul(avgfps, TICRATE << FRACBITS);
+        I_Error ("timed %i gametics in %i realtics = %d.%2d fps",gametic 
+            , endtime-starttime, avgfps >> FRACBITS, avgfps & 0xFFFF); 
     } 
 	 
     if (demoplayback) 
